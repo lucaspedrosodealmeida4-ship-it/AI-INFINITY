@@ -51,7 +51,7 @@ private fun InfinityApp() {
     var prompt by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var messages by remember { mutableStateOf(listOf(ChatLine("assistant", "Olá! Eu sou o AI INFINITY. Escolha uma IA e configure sua chave de API em ⚙."))) }
+    var messages by remember { mutableStateOf(loadMessages(prefs)) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
@@ -65,7 +65,7 @@ private fun InfinityApp() {
                 Text("AI INFINITY", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text("Seu espaço de inteligência artificial", color = Color.LightGray, fontSize = 11.sp)
             }
-            IconButton(onClick = { openSettings = true }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White) }
+            TextButton(onClick = { messages = listOf(ChatLine("assistant", "Nova conversa iniciada. Como posso ajudar?")); error = "" }) { Text("Nova conversa", color = Color(0xFFC8BDFE), fontSize = 11.sp) }\n            IconButton(onClick = { openSettings = true }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("OpenAI", "Claude", "Gemini").forEach { name ->
@@ -109,7 +109,7 @@ private fun InfinityApp() {
         }
         Text("As chaves ficam neste aparelho. Limites e custos da API continuam valendo.", color = Color.Gray, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
     }
-    LaunchedEffect(messages.size, busy) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1) }
+    LaunchedEffect(messages) { saveMessages(prefs, messages) }\n    LaunchedEffect(messages.size, busy) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1) }
 }
 
 @Composable
@@ -128,6 +128,29 @@ private fun SettingsDialog(prefs: android.content.SharedPreferences, close: () -
         prefs.edit().putString("key_openai", openai.trim()).putString("key_claude", claude.trim()).putString("key_gemini", gemini.trim()).apply()
         close()
     }) { Text("Salvar") } }, dismissButton = { TextButton(onClick = close) { Text("Fechar") } })
+}
+
+
+private fun loadMessages(prefs: android.content.SharedPreferences): List<ChatLine> {
+    val raw = prefs.getString("chat_history", null)
+        ?: return listOf(ChatLine("assistant", "Olá! Eu sou o AI INFINITY. Escolha uma IA e configure sua chave de API em ⚙."))
+    return try {
+        val array = JSONArray(raw)
+        (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            ChatLine(item.getString("role"), item.getString("text"))
+        }.ifEmpty { listOf(ChatLine("assistant", "Olá! Como posso ajudar?")) }
+    } catch (_: Exception) {
+        listOf(ChatLine("assistant", "Olá! O histórico anterior não pôde ser lido. Vamos começar uma nova conversa."))
+    }
+}
+
+private fun saveMessages(prefs: android.content.SharedPreferences, messages: List<ChatLine>) {
+    val array = JSONArray()
+    messages.forEach { line ->
+        array.put(JSONObject().put("role", line.role).put("text", line.text))
+    }
+    prefs.edit().putString("chat_history", array.toString()).apply()
 }
 
 private fun askProvider(provider: String, key: String, history: List<ChatLine>): String {
