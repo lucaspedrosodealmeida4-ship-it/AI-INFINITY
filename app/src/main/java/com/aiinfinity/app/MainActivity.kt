@@ -3,6 +3,12 @@ package com.aiinfinity.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -59,7 +66,7 @@ private fun InfinityApp() {
         SettingsDialog(prefs) { openSettings = false }
     }
 
-    Column(Modifier.fillMaxSize().background(Ink)) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF10172B), Color(0xFF080B14), Color(0xFF17102C))))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("AI INFINITY", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -76,14 +83,14 @@ private fun InfinityApp() {
             items(messages) { msg ->
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = if (msg.role == "user") Alignment.End else Alignment.Start) {
                     Text(if (msg.role == "user") "VOCÊ" else provider.uppercase(), color = Color(0xFFAAA5C8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Surface(color = if (msg.role == "user") Accent else Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 310.dp)) {
+                    Surface(color = if (msg.role == "user") Accent else Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 310.dp).animateContentSize()) {
                         Text(msg.text, color = Color.White, modifier = Modifier.padding(12.dp), fontSize = 14.sp)
                     }
                 }
             }
-            if (busy) item { Text("A IA está respondendo…", color = Color.LightGray, modifier = Modifier.padding(8.dp)) }
+            item { AnimatedVisibility(visible = busy, enter = fadeIn() + slideInVertically(), exit = fadeOut() + slideOutVertically()) { Text("✦ A IA está respondendo…", color = Color(0xFFC8BDFE), modifier = Modifier.padding(8.dp)) } }
         }
-        if (error.isNotBlank()) Text(error, color = Color(0xFFFF8A8A), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        AnimatedVisibility(visible = error.isNotBlank(), enter = fadeIn() + slideInVertically(), exit = fadeOut() + slideOutVertically()) { Text(error, color = Color(0xFFFF8A8A), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = prompt, onValueChange = { prompt = it }, modifier = Modifier.weight(1f), placeholder = { Text("Pergunte qualquer coisa…") }, maxLines = 4, shape = RoundedCornerShape(18.dp))
             Button(onClick = {
