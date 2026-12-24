@@ -116,7 +116,8 @@ private fun InfinityApp() {
         }
         Text("As chaves ficam neste aparelho. Limites e custos da API continuam valendo.", color = Color.Gray, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
     }
-    LaunchedEffect(messages) { saveMessages(prefs, messages) }\n    LaunchedEffect(messages.size, busy) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1) }
+    LaunchedEffect(messages) { saveMessages(prefs, messages) }
+    LaunchedEffect(messages.size, busy) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1) }
 }
 
 @Composable
