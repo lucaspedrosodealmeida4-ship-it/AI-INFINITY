@@ -72,7 +72,8 @@ private fun InfinityApp() {
                 Text("AI INFINITY", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text("Seu espaço de inteligência artificial", color = Color.LightGray, fontSize = 11.sp)
             }
-            TextButton(onClick = { messages = listOf(ChatLine("assistant", "Nova conversa iniciada. Como posso ajudar?")); error = "" }) { Text("Nova conversa", color = Color(0xFFC8BDFE), fontSize = 11.sp) }\n            IconButton(onClick = { openSettings = true }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White) }
+            TextButton(onClick = { messages = listOf(ChatLine("assistant", "Nova conversa iniciada. Como posso ajudar?")); error = "" }) { Text("Nova conversa", color = Color(0xFFC8BDFE), fontSize = 11.sp) }
+            IconButton(onClick = { openSettings = true }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("OpenAI", "Claude", "Gemini").forEach { name ->
